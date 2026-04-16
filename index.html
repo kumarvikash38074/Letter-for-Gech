@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For Gech</title>
+  <style>
+    :root {
+      --bg-1: #180212;
+      --bg-2: #3d0725;
+      --bg-3: #7a1d4f;
+      --pink-1: #ff6fb3;
+      --pink-2: #ff9ccc;
+      --pink-3: #ffd4e8;
+      --pink-4: #fff1f8;
+      --gold: #ffd7a8;
+      --text: #fff7fb;
+      --muted: rgba(255, 247, 251, 0.78);
+      --border: rgba(255, 255, 255, 0.16);
+      --shadow: 0 28px 70px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 5.5rem;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      font-family: "Trebuchet MS", "Gill Sans", sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 188, 220, 0.22), transparent 22rem),
+        radial-gradient(circle at 82% 12%, rgba(255, 214, 168, 0.18), transparent 18rem),
+        radial-gradient(circle at 50% 100%, rgba(255, 120, 176, 0.24), transparent 28rem),
+        linear-gradient(155deg, var(--bg-1), var(--bg-2) 48%, var(--bg-3) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 70px 70px;
+      opacity: 0.16;
+      mask-image: radial-gradient(circle at center, black 42%, transparent 100%);
+      pointer-events: none;
+      z-index: -4;
+    }
+
+    .glow,
+    .glow::before,
+    .glow::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: -3;
+    }
+
+    .glow {
+      width: 24rem;
+      height: 24rem;
+      top: 3rem;
+      left: -5rem;
+      background: rgba(255, 111, 179, 0.2);
+      animation: floaty 14s ease-in-out infinite;
+    }
+
+    .glow::before {
+      width: 20rem;
+      height: 20rem;
+      top: 26rem;
+      right: -18rem;
+      background: rgba(255, 214, 168, 0.16);
+      animation: floaty 18s ease-in-out infinite reverse;
+    }
+
+    .glow::after {
+      width: 18rem;
+      height: 18rem;
+      top: 65vh;
+      left: 46vw;
+      background: rgba(255, 156, 204, 0.2);
+      animation: floaty 16s ease-in-out infinite;
+    }
+
+    .petals,
+    .hearts {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .petal,
+    .heartlet {
+      position: absolute;
+      animation-iteration-count: infinite;
+      animation-timing-function: linear;
+    }
+
+    .petal {
+      width: 16px;
+      height: 16px;
+      border-radius: 65% 0 65% 0;
+      background: linear-gradient(135deg, rgba(255, 224, 238, 0.95), rgba(255, 96, 161, 0.72));
+      box-shadow: 0 0 16px rgba(255, 118, 177, 0.4);
+      animation-name: fall;
+    }
+
+    .heartlet {
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      background: rgba(255, 204, 227, 0.46);
+      animation-name: drift;
+    }
+
+    .heartlet::before,
+    .heartlet::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: inherit;
+    }
+
+    .heartlet::before {
+      top: -7px;
+      left: 0;
+    }
+
+    .heartlet::after {
+      top: 0;
+      left: -7px;
+    }
+
+    .page {
+      width: min(1140px, calc(100% - 1.2rem));
+      margin: 0 auto;
+      padding: 1.2rem 0 4rem;
+    }
+
+    .tracker {
+      position: sticky;
+      top: 1rem;
+      z-index: 10;
+      width: fit-content;
+      display: flex;
+      gap: 0.55rem;
+      padding: 0.65rem;
+      margin: 0 auto 1rem;
+      border-radius: 999px;
+      background: rgba(20, 0, 12, 0.42);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    .step-dot {
+      width: 0.8rem;
+      height: 0.8rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .step-dot.active {
+      background: linear-gradient(135deg, var(--pink-3), var(--pink-1));
+      transform: scale(1.15);
+      box-shadow: 0 0 16px rgba(255, 124, 183, 0.55);
+    }
+
+    .panel {
+      position: relative;
+      margin-top: 1.25rem;
+      padding: clamp(1.4rem, 3vw, 2.4rem);
+      border-radius: 34px;
+      border: 1px solid var(--border);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08)),
+        radial-gradient(circle at top left, rgba(255, 206, 229, 0.24), transparent 28%);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: auto auto -90px -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 192, 221, 0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero {
+      min-height: calc(100vh - 4rem);
+      display: grid;
+      align-items: center;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      color: var(--pink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.78rem;
+    }
+
+    .tag::before {
+      content: "";
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--pink-1));
+      box-shadow: 0 0 12px rgba(255, 215, 168, 0.6);
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+    }
+
+    h1 {
+      margin-top: 1rem;
+      font-size: clamp(3.3rem, 8vw, 6.5rem);
+      text-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+    }
+
+    h2 {
+      font-size: clamp(2rem, 5vw, 3.6rem);
+    }
+
+    .hero-copy p,
+    .panel p {
+      margin: 1rem 0 0;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: clamp(1rem, 1.8vw, 1.15rem);
+    }
+
+    .hero-copy strong {
+      color: var(--pink-3);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 1.8rem;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+      touch-action: manipulation;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+    }
+
+    .main-btn,
+    .next-btn,
+    .photo-lock,
+    .note-chip,
+    .spark-btn {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .main-btn,
+    .next-btn,
+    .spark-btn {
+      padding: 1rem 1.25rem;
+      border-radius: 999px;
+      color: #4c0426;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffe0ec, #ff7db8);
+      box-shadow: 0 16px 34px rgba(255, 105, 171, 0.35);
+    }
+
+    .main-btn:hover,
+    .next-btn:hover,
+    .spark-btn:hover,
+    .main-btn:focus-visible,
+    .next-btn:focus-visible,
+    .spark-btn:focus-visible {
+      transform: translateY(-3px);
+    }
+
+    .next-btn[disabled] {
+      cursor: not-allowed;
+      opacity: 0.5;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .hero-orb {
+      position: relative;
+      min-height: 480px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orb-ring,
+    .orb-ring::before,
+    .orb-ring::after {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 214, 232, 0.25);
+      content: "";
+    }
+
+    .orb-ring {
+      width: min(82vw, 440px);
+      aspect-ratio: 1;
+      animation: spin 16s linear infinite;
+    }
+
+    .orb-ring::before {
+      inset: 1.35rem;
+      animation: spin 12s linear infinite reverse;
+    }
+
+    .orb-ring::after {
+      inset: 3rem;
+      border-style: dashed;
+      animation: spin 18s linear infinite;
+    }
+
+    .hero-photo {
+      position: relative;
+      width: min(72vw, 340px);
+      aspect-ratio: 0.82;
+      border-radius: 46% 54% 52% 48% / 42% 43% 57% 58%;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 28px 56px rgba(0, 0, 0, 0.35);
+      transform: rotate(-6deg);
+    }
+
+    .hero-photo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 211, 229, 0.16), transparent 42%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: saturate(1.05) contrast(1.03);
+    }
+
+    .stage {
+      opacity: 0;
+      scroll-margin-top: 5.5rem;
+      transform: translateY(50px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .stage.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stage-head p {
+      max-width: 28rem;
+      margin: 0;
+    }
+
+    .reveal-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 1.2rem;
+      align-items: center;
+    }
+
+    .photo-lock {
+      position: relative;
+      width: 100%;
+      padding: 0;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.24);
+      transform: translateZ(0);
+    }
+
+    .photo-lock img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      filter: blur(18px) brightness(0.65) saturate(1.15);
+      transform: scale(1.08);
+      transition: filter 0.9s ease, transform 0.9s ease;
+    }
+
+    .photo-lock::before,
+    .photo-lock::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transition: transform 0.9s ease, opacity 0.9s ease;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .photo-lock::before {
+      background: linear-gradient(135deg, rgba(255, 198, 225, 0.45), rgba(255, 94, 163, 0.28));
+    }
+
+    .photo-lock::after {
+      inset: auto 1rem 1rem 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 999px;
+      background: rgba(20, 0, 12, 0.46);
+      color: var(--pink-4);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.74rem;
+      content: "Tap to unlock";
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    .photo-lock:hover,
+    .photo-lock:focus-visible {
+      transform: translateY(-4px);
+    }
+
+    .photo-lock.portrait {
+      aspect-ratio: 0.74;
+    }
+
+    .photo-lock.portrait img {
+      object-position: center 18%;
+    }
+
+    .photo-lock.soft img {
+      object-position: center 22%;
+    }
+
+    .photo-lock.garden {
+      aspect-ratio: 0.92;
+      border-radius: 34px;
+    }
+
+    .photo-lock.garden img {
+      object-position: center 20%;
+    }
+
+    .photo-lock.opened img {
+      filter: none;
+      transform: scale(1);
+    }
+
+    .photo-lock.opened::before,
+    .photo-lock.opened::after {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .message-box {
+      min-height: 180px;
+      padding: 1.35rem;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.07));
+      display: grid;
+      align-content: center;
+      gap: 0.8rem;
+    }
+
+    .message-box strong {
+      font-size: 0.82rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--pink-2);
+    }
+
+    .message-box p {
+      margin: 0;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      font-size: clamp(1.05rem, 2.1vw, 1.25rem);
+      color: var(--text);
+    }
+
+    .message-box.show p {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stage-actions {
+      margin-top: 1.2rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .note-panel {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .note-chip {
+      padding: 1.1rem;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        linear-gradient(145deg, rgba(255, 214, 232, 0.18), rgba(255, 255, 255, 0.08));
+      color: var(--text);
+      text-align: left;
+      font-weight: 700;
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .note-chip:hover,
+    .note-chip:focus-visible {
+      transform: translateY(-3px);
+    }
+
+    .note-chip.opened {
+      background: linear-gradient(145deg, rgba(255, 123, 183, 0.34), rgba(255, 214, 232, 0.18));
+      color: #fff9fc;
+    }
+
+    .note-screen {
+      min-height: 152px;
+      padding: 1.3rem;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        radial-gradient(circle at top right, rgba(255, 214, 232, 0.2), transparent 30%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.07));
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .note-screen p {
+      margin: 0;
+      max-width: 34rem;
+      font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+      color: var(--text);
+    }
+
+    .final-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      align-items: center;
+    }
+
+    .collage {
+      position: relative;
+      min-height: 460px;
+    }
+
+    .photo-card {
+      position: absolute;
+      overflow: hidden;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 24px 44px rgba(0, 0, 0, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .photo-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-card.one {
+      width: 54%;
+      height: 70%;
+      left: 0;
+      top: 10%;
+      transform: rotate(-10deg);
+    }
+
+    .photo-card.one img {
+      object-position: center 18%;
+    }
+
+    .photo-card.two {
+      width: 50%;
+      height: 66%;
+      right: 4%;
+      top: 0;
+      transform: rotate(9deg);
+    }
+
+    .photo-card.two img {
+      object-position: center 22%;
+    }
+
+    .photo-card.three {
+      width: 62%;
+      height: 54%;
+      right: 10%;
+      bottom: 2%;
+      transform: rotate(-4deg);
+    }
+
+    .photo-card.three img {
+      object-position: center 24%;
+    }
+
+    .ring-burst,
+    .ring-burst::before,
+    .ring-burst::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 214, 232, 0.24);
+      pointer-events: none;
+    }
+
+    .ring-burst {
+      width: 310px;
+      height: 310px;
+      top: 2%;
+      left: 12%;
+      animation: spin 20s linear infinite;
+    }
+
+    .ring-burst::before {
+      inset: 1.8rem;
+      animation: spin 14s linear infinite reverse;
+    }
+
+    .ring-burst::after {
+      inset: 4rem;
+      border-style: dashed;
+      animation: spin 18s linear infinite;
+    }
+
+    .final-copy {
+      display: grid;
+      gap: 1rem;
+      align-content: center;
+    }
+
+    .final-copy p {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.1vw, 1.2rem);
+    }
+
+    .big-line {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      color: var(--pink-3);
+      line-height: 1.4;
+    }
+
+    .final-pill {
+      width: fit-content;
+      padding: 0.7rem 1rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--pink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.78rem;
+    }
+
+    .trust-card {
+      position: relative;
+      margin-top: 1.15rem;
+      padding: 1.15rem;
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background:
+        radial-gradient(circle at top right, rgba(255, 214, 232, 0.22), transparent 32%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.08));
+      overflow: hidden;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.18);
+    }
+
+    .trust-card::before {
+      content: "";
+      position: absolute;
+      inset: auto -40px -60px auto;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 119, 179, 0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .trust-intro {
+      margin: 0 !important;
+      color: var(--muted);
+    }
+
+    .trust-title {
+      margin: 0.45rem 0 0;
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      line-height: 1.25;
+      color: var(--pink-3);
+    }
+
+    .trust-choices {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      min-height: 74px;
+      margin-top: 1rem;
+    }
+
+    .trust-btn {
+      min-width: 122px;
+      padding: 0.95rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    .trust-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+      box-shadow: none;
+    }
+
+    .trust-yes {
+      color: #4c0426;
+      background: linear-gradient(135deg, #ffe2ee, #ff7db8);
+      transform: scale(var(--yes-scale, 1));
+      transform-origin: center;
+    }
+
+    .trust-no {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transform: translate(var(--move-x, 0), var(--move-y, 0)) rotate(var(--tilt, 0deg));
+    }
+
+    .trust-no.jumped {
+      animation: wobble 0.35s ease;
+    }
+
+    .trust-response {
+      min-height: 1.7em;
+      margin: 1rem 0 0 !important;
+      color: var(--pink-3);
+      font-size: 1rem;
+    }
+
+    .trust-card.done {
+      border-color: rgba(255, 214, 232, 0.32);
+      box-shadow: 0 22px 40px rgba(255, 96, 161, 0.22);
+    }
+
+    .trust-card.done .trust-response {
+      color: #fff8fb;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+    }
+
+    @keyframes floaty {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(2rem, -1.4rem, 0) scale(1.08);
+      }
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.85);
+      }
+      100% {
+        transform: translate3d(var(--drift-x), 115vh, 0) rotate(420deg) scale(1.1);
+      }
+    }
+
+    @keyframes drift {
+      0% {
+        transform: translate3d(0, 100vh, 0) rotate(45deg) scale(0.8);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.44;
+      }
+      100% {
+        transform: translate3d(var(--float-x), -14vh, 0) rotate(90deg) scale(1.25);
+        opacity: 0;
+      }
+    }
+
+    @keyframes wobble {
+      0%,
+      100% {
+        transform: translate(var(--move-x, 0), var(--move-y, 0)) rotate(var(--tilt, 0deg));
+      }
+      30% {
+        transform: translate(calc(var(--move-x, 0) + 6px), calc(var(--move-y, 0) - 3px)) rotate(calc(var(--tilt, 0deg) + 4deg));
+      }
+      70% {
+        transform: translate(calc(var(--move-x, 0) - 5px), calc(var(--move-y, 0) + 2px)) rotate(calc(var(--tilt, 0deg) - 4deg));
+      }
+    }
+
+    @media (max-width: 920px) {
+      .hero-layout,
+      .reveal-layout,
+      .final-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .hero-layout,
+      .stage-head,
+      .final-copy {
+        text-align: center;
+      }
+
+      .hero-copy .button-row,
+      .final-copy .button-row,
+      .stage-actions {
+        justify-content: center;
+      }
+
+      .hero-orb {
+        order: -1;
+        min-height: 360px;
+      }
+
+      .reveal-layout,
+      .note-panel,
+      .final-copy {
+        width: min(100%, 32rem);
+        margin-inline: auto;
+      }
+
+      .message-box {
+        min-height: 0;
+      }
+
+      .collage {
+        min-height: 380px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page {
+        width: min(100% - 0.6rem, 32rem);
+        padding-top: calc(0.7rem + env(safe-area-inset-top, 0px));
+      }
+
+      .panel {
+        padding: 1rem 0.95rem 1.15rem;
+        border-radius: 24px;
+      }
+
+      .tracker {
+        top: calc(0.45rem + env(safe-area-inset-top, 0px));
+        width: calc(100% - 0.2rem);
+        justify-content: center;
+        gap: 0.45rem;
+        padding: 0.55rem 0.8rem;
+      }
+
+      .step-dot {
+        width: 0.72rem;
+        height: 0.72rem;
+      }
+
+      .hero {
+        min-height: calc(100svh - 3rem);
+      }
+
+      .hero-layout {
+        gap: 1.15rem;
+      }
+
+      .tag {
+        padding: 0.48rem 0.75rem;
+        font-size: 0.67rem;
+      }
+
+      h1 {
+        font-size: clamp(2.7rem, 14vw, 4.15rem);
+        line-height: 0.92;
+      }
+
+      h2 {
+        font-size: clamp(1.8rem, 9vw, 2.45rem);
+      }
+
+      .hero-copy p,
+      .panel p {
+        font-size: 0.98rem;
+        line-height: 1.65;
+      }
+
+      .button-row {
+        justify-content: center;
+      }
+
+      .hero-photo {
+        width: min(82vw, 280px);
+        aspect-ratio: 0.78;
+        transform: rotate(-4deg);
+      }
+
+      .hero-orb {
+        min-height: 310px;
+      }
+
+      .orb-ring {
+        width: min(88vw, 330px);
+      }
+
+      .orb-ring::before {
+        inset: 1rem;
+      }
+
+      .orb-ring::after {
+        inset: 2.2rem;
+      }
+
+      .stage-head {
+        justify-content: center;
+        text-align: center;
+        margin-bottom: 1rem;
+      }
+
+      .stage-head p {
+        max-width: 22rem;
+      }
+
+      .reveal-layout {
+        gap: 0.9rem;
+      }
+
+      .photo-lock {
+        max-width: min(100%, 21rem);
+        margin-inline: auto;
+        border-radius: 24px;
+      }
+
+      .photo-lock::after {
+        bottom: 0.8rem;
+        padding: 0.72rem 0.9rem;
+        font-size: 0.68rem;
+      }
+
+      .photo-lock.portrait {
+        aspect-ratio: 0.77;
+      }
+
+      .photo-lock.garden {
+        aspect-ratio: 0.82;
+      }
+
+      .photo-lock.garden img {
+        object-position: center 18%;
+      }
+
+      .message-box {
+        max-width: min(100%, 22rem);
+        margin-inline: auto;
+        padding: 1.05rem;
+        border-radius: 22px;
+        text-align: center;
+      }
+
+      .message-box strong {
+        font-size: 0.72rem;
+      }
+
+      .message-box p {
+        font-size: 1rem;
+      }
+
+      .note-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+
+      .note-chip {
+        padding: 0.98rem 1rem;
+        border-radius: 20px;
+        text-align: center;
+      }
+
+      .note-screen {
+        min-height: 132px;
+        padding: 1.05rem;
+        border-radius: 22px;
+      }
+
+      .stage-actions {
+        justify-content: center;
+      }
+
+      .main-btn,
+      .next-btn,
+      .spark-btn {
+        width: 100%;
+        max-width: 22rem;
+        margin-inline: auto;
+      }
+
+      .final-layout {
+        gap: 1rem;
+      }
+
+      .final-copy {
+        width: min(100%, 23rem);
+        margin-inline: auto;
+        text-align: center;
+      }
+
+      .final-pill {
+        margin-inline: auto;
+      }
+
+      .trust-card {
+        padding: 1rem;
+        border-radius: 22px;
+      }
+
+      .trust-title {
+        font-size: clamp(1.35rem, 7vw, 1.8rem);
+      }
+
+      .trust-choices {
+        gap: 0.65rem;
+      }
+
+      .trust-btn {
+        min-width: 108px;
+        padding: 0.88rem 1rem;
+      }
+
+      .trust-response {
+        font-size: 0.96rem;
+      }
+
+      .collage {
+        min-height: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 210px 150px;
+        gap: 0.75rem;
+      }
+
+      .ring-burst {
+        width: 220px;
+        height: 220px;
+        top: 14%;
+        left: calc(50% - 110px);
+        opacity: 0.6;
+      }
+
+      .photo-card {
+        position: relative;
+        left: auto;
+        right: auto;
+        top: auto;
+        bottom: auto;
+      }
+
+      .photo-card.one,
+      .photo-card.two,
+      .photo-card.three {
+        width: auto;
+        height: 100%;
+      }
+
+      .photo-card.one {
+        grid-column: 1 / -1;
+        transform: rotate(-3deg);
+      }
+
+      .photo-card.two {
+        transform: rotate(2deg);
+      }
+
+      .photo-card.three {
+        transform: rotate(-2deg);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .page {
+        width: calc(100% - 0.45rem);
+      }
+
+      .panel {
+        padding: 0.9rem 0.8rem 1rem;
+      }
+
+      h1 {
+        font-size: clamp(2.35rem, 13.5vw, 3.35rem);
+      }
+
+      .hero-photo {
+        width: min(86vw, 252px);
+      }
+
+      .trust-btn {
+        min-width: 98px;
+      }
+
+      .photo-lock {
+        max-width: 100%;
+      }
+
+      .collage {
+        grid-template-rows: 180px 132px;
+        gap: 0.65rem;
+      }
+
+      .big-line {
+        font-size: clamp(1.28rem, 6.2vw, 1.72rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="petals" aria-hidden="true"></div>
+  <div class="hearts" aria-hidden="true"></div>
+
+  <main class="page">
+    <div class="tracker" aria-label="Gift progress">
+      <span class="step-dot active" data-step="0"></span>
+      <span class="step-dot" data-step="1"></span>
+      <span class="step-dot" data-step="2"></span>
+      <span class="step-dot" data-step="3"></span>
+      <span class="step-dot" data-step="4"></span>
+    </div>
+
+    <section class="panel hero">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <span class="tag">A pink click-by-click gift</span>
+          <h1>For Gech</h1>
+          <p>
+            This is not one long message. It is a little crazy webpage that opens
+            <strong>one secret at a time.</strong>
+          </p>
+          <p>Click slowly. I made every part just for you.</p>
+          <div class="button-row">
+            <button class="main-btn" type="button" data-next="stage1">Open the gift</button>
+          </div>
+        </div>
+
+        <div class="hero-orb">
+          <div class="orb-ring"></div>
+          <div class="hero-photo">
+            <img src="IMG_20260416_164817_490.jpg" alt="Gech portrait" loading="eager" decoding="async" fetchpriority="high">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel stage" id="stage1" hidden>
+      <div class="stage-head">
+        <div>
+          <span class="tag">Secret 01</span>
+          <h2>First click</h2>
+        </div>
+        <p>Tap the frame first. The words wait for your click.</p>
+      </div>
+
+      <div class="reveal-layout">
+        <button class="photo-lock portrait" type="button" data-reveal="message1" aria-label="Open first photo">
+          <img src="IMG_20260414_132510_333.jpg" alt="Gech smiling portrait" loading="lazy" decoding="async">
+        </button>
+
+        <div class="message-box" id="message1">
+          <strong>Little truth</strong>
+          <p>Only 3-5 days... and you already feel like my best friend.</p>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <button class="next-btn" type="button" data-next="stage2" disabled>Open next secret</button>
+      </div>
+    </section>
+
+    <section class="panel stage" id="stage2" hidden>
+      <div class="stage-head">
+        <div>
+          <span class="tag">Secret 02</span>
+          <h2>Second click</h2>
+        </div>
+        <p>One more tap. This one is about our calls.</p>
+      </div>
+
+      <div class="reveal-layout">
+        <button class="photo-lock portrait soft" type="button" data-reveal="message2" aria-label="Open second photo">
+          <img src="IMG_20260416_164817_490.jpg" alt="Gech close portrait" loading="lazy" decoding="async">
+        </button>
+
+        <div class="message-box" id="message2">
+          <strong>Call time</strong>
+          <p>When we talk on call, time runs so fast that the minutes almost disappear.</p>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <button class="next-btn" type="button" data-next="stage3" disabled>Open next secret</button>
+      </div>
+    </section>
+
+    <section class="panel stage" id="stage3" hidden>
+      <div class="stage-head">
+        <div>
+          <span class="tag">Secret 03</span>
+          <h2>Third click</h2>
+        </div>
+        <p>This one needed a bigger frame because it feels like a whole mood.</p>
+      </div>
+
+      <div class="reveal-layout">
+        <button class="photo-lock garden" type="button" data-reveal="message3" aria-label="Open third photo">
+          <img src="IMG_20260415_202901_517.jpg" alt="Gech in a green garden" loading="lazy" decoding="async">
+        </button>
+
+        <div class="message-box" id="message3">
+          <strong>What you do to me</strong>
+          <p>You keep kidding me, make me laugh, and somehow take stress away so easily.</p>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <button class="next-btn" type="button" data-next="stage4" disabled>Open next secret</button>
+      </div>
+    </section>
+
+    <section class="panel stage" id="stage4" hidden>
+      <div class="stage-head">
+        <div>
+          <span class="tag">Secret 04</span>
+          <h2>Tap the pink notes</h2>
+        </div>
+        <p>Each note opens a small thing I wanted to say.</p>
+      </div>
+
+      <div class="note-panel">
+        <div class="note-grid">
+          <button class="note-chip" type="button" data-line="You always know how to make me laugh.">Open note one</button>
+          <button class="note-chip" type="button" data-line="I like making you happy too.">Open note two</button>
+          <button class="note-chip" type="button" data-line="These few days already feel brighter because of you.">Open note three</button>
+          <button class="note-chip" type="button" data-line="Best friend... but also someone very special to me.">Open note four</button>
+        </div>
+
+        <div class="note-screen" id="noteScreen">
+          <p>Pick a note and let the pink box answer.</p>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <button class="next-btn" id="finalButton" type="button" data-next="stage5" disabled>Open the last secret</button>
+      </div>
+    </section>
+
+    <section class="panel stage" id="stage5" hidden>
+      <div class="stage-head">
+        <div>
+          <span class="tag">Final secret</span>
+          <h2>The soft hint</h2>
+        </div>
+        <p>The page is done. My hint is not.</p>
+      </div>
+
+      <div class="final-layout">
+        <div class="collage">
+          <div class="ring-burst"></div>
+          <div class="photo-card one">
+            <img src="IMG_20260414_132510_333.jpg" alt="Gech portrait collage photo one" loading="lazy" decoding="async">
+          </div>
+          <div class="photo-card two">
+            <img src="IMG_20260416_164817_490.jpg" alt="Gech portrait collage photo two" loading="lazy" decoding="async">
+          </div>
+          <div class="photo-card three">
+            <img src="IMG_20260415_202901_517.jpg" alt="Gech garden collage photo" loading="lazy" decoding="async">
+          </div>
+        </div>
+
+        <div class="final-copy">
+          <span class="tag">What this gift means</span>
+          <p class="big-line">Best friend, yes. But you already feel very special to my heart.</p>
+          <p>I made this crazy pink page because normal words felt too small.</p>
+          <p>You make me laugh. You make my stress lighter. And I really love making you happy too.</p>
+          <span class="final-pill">Maybe you can already feel the hint.</span>
+          <div class="trust-card" id="trustCard">
+            <p class="trust-intro" id="trustIntro">I want to share my moods, swings, and even my smallest little things.</p>
+            <h3 class="trust-title" id="trustTitle">But first... should I trust u or not?</h3>
+            <div class="trust-choices">
+              <button class="trust-btn trust-yes" id="trustYes" type="button">Yes</button>
+              <button class="trust-btn trust-no" id="trustNo" type="button">No</button>
+            </div>
+            <p class="trust-response" id="trustResponse">Choose carefully, Gech.</p>
+          </div>
+          <div class="button-row">
+            <button class="spark-btn" id="sparkAgain" type="button">Make the pink magic dance again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const petals = document.querySelector(".petals");
+    const hearts = document.querySelector(".hearts");
+    const stepDots = document.querySelectorAll(".step-dot");
+    const nextButtons = document.querySelectorAll("[data-next]");
+    const revealButtons = document.querySelectorAll("[data-reveal]");
+    const noteButtons = document.querySelectorAll(".note-chip");
+    const noteScreen = document.getElementById("noteScreen");
+    const finalButton = document.getElementById("finalButton");
+    const sparkAgain = document.getElementById("sparkAgain");
+    const trustCard = document.getElementById("trustCard");
+    const trustIntro = document.getElementById("trustIntro");
+    const trustTitle = document.getElementById("trustTitle");
+    const trustYes = document.getElementById("trustYes");
+    const trustNo = document.getElementById("trustNo");
+    const trustResponse = document.getElementById("trustResponse");
+    let openedNotes = 0;
+    let trustYesClicks = 0;
+    let trustNoClicks = 0;
+
+    function updateTracker(stepIndex) {
+      stepDots.forEach((dot, index) => {
+        dot.classList.toggle("active", index <= stepIndex);
+      });
+    }
+
+    function showStage(stageId) {
+      const stage = document.getElementById(stageId);
+
+      if (!stage || !stage.hidden) {
+        return;
+      }
+
+      stage.hidden = false;
+      requestAnimationFrame(() => {
+        stage.classList.add("visible");
+      });
+
+      const stepMap = {
+        stage1: 1,
+        stage2: 2,
+        stage3: 3,
+        stage4: 4,
+        stage5: 4
+      };
+
+      updateTracker(stepMap[stageId] ?? 0);
+      stage.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    nextButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        showStage(button.dataset.next);
+      });
+    });
+
+    revealButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (button.classList.contains("opened")) {
+          return;
+        }
+
+        button.classList.add("opened");
+        const messageBox = document.getElementById(button.dataset.reveal);
+        messageBox.classList.add("show");
+
+        const nextButton = button.closest(".stage").querySelector(".next-btn");
+        if (nextButton) {
+          nextButton.disabled = false;
+        }
+      });
+    });
+
+    noteButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!button.classList.contains("opened")) {
+          button.classList.add("opened");
+          openedNotes += 1;
+        }
+
+        noteScreen.innerHTML = "<p>" + button.dataset.line + "</p>";
+
+        if (openedNotes === noteButtons.length) {
+          finalButton.disabled = false;
+        }
+      });
+    });
+
+    const yesScales = [0.88, 0.76, 0.64, 0.52];
+    const yesReplies = [
+      "That yes was quick... say it again.",
+      "Hmm... still yes? I am watching.",
+      "The yes button is getting shy now.",
+      "One more tiny yes and I might believe you."
+    ];
+
+    trustYes.addEventListener("click", () => {
+      if (trustCard.classList.contains("done")) {
+        return;
+      }
+
+      trustYesClicks += 1;
+
+      if (trustYesClicks <= yesScales.length) {
+        trustYes.style.setProperty("--yes-scale", yesScales[trustYesClicks - 1]);
+        trustResponse.textContent = yesReplies[trustYesClicks - 1];
+        trustYes.textContent = trustYesClicks > 2 ? "tiny yes" : "yes";
+        buildHearts(20 + trustYesClicks * 3);
+      } else {
+        trustCard.classList.add("done");
+        trustIntro.textContent = "Then I will slowly start telling you all my moods, swings, and random little things.";
+        trustTitle.textContent = "You passed my crazy trust test.";
+        trustResponse.textContent = "Ok dear I will trust u now.";
+        trustYes.textContent = "trusted";
+        trustYes.style.setProperty("--yes-scale", 0.46);
+        trustYes.disabled = true;
+        trustNo.disabled = true;
+        buildPetals(42);
+        buildHearts(30);
+      }
+    });
+
+    trustNo.addEventListener("click", () => {
+      if (trustCard.classList.contains("done")) {
+        return;
+      }
+
+      trustNoClicks += 1;
+      trustResponse.textContent = trustNoClicks % 2 === 1
+        ? "No? Hmm... that answer looks risky."
+        : "Still no? Then prove you deserve the secrets.";
+      trustNo.style.setProperty("--move-x", (Math.random() * 44 - 22).toFixed(0) + "px");
+      trustNo.style.setProperty("--move-y", (Math.random() * 18 - 9).toFixed(0) + "px");
+      trustNo.style.setProperty("--tilt", (Math.random() * 18 - 9).toFixed(0) + "deg");
+      trustNo.classList.remove("jumped");
+      void trustNo.offsetWidth;
+      trustNo.classList.add("jumped");
+    });
+
+    function buildPetals(amount = 26) {
+      petals.innerHTML = "";
+
+      for (let index = 0; index < amount; index += 1) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.style.left = Math.random() * 100 + "vw";
+        petal.style.top = -10 - Math.random() * 100 + "vh";
+        petal.style.animationDuration = 12 + Math.random() * 18 + "s";
+        petal.style.animationDelay = Math.random() * -24 + "s";
+        petal.style.setProperty("--drift-x", -14 + Math.random() * 28 + "vw");
+        petal.style.opacity = (0.34 + Math.random() * 0.56).toFixed(2);
+        petals.appendChild(petal);
+      }
+    }
+
+    function buildHearts(amount = 18) {
+      hearts.innerHTML = "";
+
+      for (let index = 0; index < amount; index += 1) {
+        const heart = document.createElement("span");
+        heart.className = "heartlet";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.top = 100 + Math.random() * 35 + "vh";
+        heart.style.animationDuration = 12 + Math.random() * 12 + "s";
+        heart.style.animationDelay = Math.random() * -16 + "s";
+        heart.style.setProperty("--float-x", -18 + Math.random() * 36 + "vw");
+        hearts.appendChild(heart);
+      }
+    }
+
+    sparkAgain.addEventListener("click", () => {
+      buildPetals(36);
+      buildHearts(24);
+    });
+
+    buildPetals();
+    buildHearts();
+  </script>
+</body>
+</html>
